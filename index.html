@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Business HQ</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#0f1d3a">
+<meta name="claude:search" content="Business HQ is a small-business dashboard and CRM for any kind of business. Track money, a sales pipeline, projects, invoices, team, stock, reports and more. Dark navy sidebar, light content, blue accent.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef2f7;--card:#fff;--ink:#14213a;--mute:#5d6a82;--line:#d7deea;--blue:#2563eb;--navy:#0f1d3a;--good:#12805c;--bad:#c2362f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0c1425;--card:#152039;--ink:#e8eefb;--mute:#9aa8c4;--line:#2b3a5c;--blue:#6a98ff;--good:#4cc79a;--bad:#ff857d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c1425;--card:#152039;--ink:#e8eefb;--mute:#9aa8c4;--line:#2b3a5c;--blue:#6a98ff;--good:#4cc79a;--bad:#ff857d}
+*{box-sizing:inherit;margin:0;padding:0}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Rubik,system-ui,sans-serif}
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100vh}
+nav{background:var(--navy);color:#fff;padding:20px 10px}
+.logo{font-size:20px;font-weight:700;padding:0 10px 18px}.logo b{display:inline-block;background:var(--blue);padding:0 6px;border-radius:12px 12px 2px 2px;margin-inline-start:4px}
+nav button{display:block;width:100%;text-align:start;background:none;border:0;color:#c3cde4;padding:10px;border-radius:6px;font:inherit;cursor:pointer}
+nav button[aria-current]{background:#ffffff1f;color:#fff;font-weight:500}
+main{padding:22px;max-width:980px;width:100%}
+h1{font-size:28px;margin-bottom:14px}h2{font-size:17px;margin:22px 0 8px}
+.cash{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums}.blur .money{filter:blur(8px)}
+.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end}.mute{color:var(--mute);font-size:13px}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}th{font-weight:500;color:var(--mute);font-size:13px}
+input,select,button.b{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:100%}
+button.b{background:var(--blue);border-color:var(--blue);color:#fff;cursor:pointer}button.s{background:none;color:var(--blue)}
+form{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.planks{display:flex;gap:3px;height:36px;margin:8px 0}.planks div{background:var(--blue);min-width:30px;border-radius:2px;color:#fff;text-align:center;line-height:36px;font-weight:500}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:700px){.app{display:block}nav{display:flex;overflow-x:auto;padding:8px;gap:2px}.logo{padding:8px;white-space:nowrap}nav button{width:auto;white-space:nowrap}main{padding:16px}.cash{font-size:36px}}
+nav{max-height:100vh;overflow-y:auto;position:sticky;top:0}nav small{display:block;color:#8fa0c6;padding:12px 10px 2px}th{cursor:pointer}.bar{display:flex;align-items:flex-end;gap:10px;height:120px}.bar i{width:18px;background:var(--good)}.bar i+i{background:var(--bad)}@media(max-width:700px){nav{position:static}nav small{display:none}}
+</style>
+</head>
+<body>
+<div class="app"><nav id="nav"></nav><main id="main"></main></div>
+<script>
+const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('en-CA')};
+// field suffix: # money, ~ number, @ date, :a|b choices
+const G={Sales:{Leads:'Name,Need,Value#,Follow up@,Status:New|Contacted|Meeting|Quoted|Negotiating|Won|Lost',Customers:'Name,Phone,Email,Total spent#,Status:Active|VIP|Inactive',Quotes:'Customer,Title,Amount#,Expires@,Status:Draft|Sent|Accepted|Declined',Campaigns:'Name,Channel,Cost#,Revenue#,Status:Planned|Running|Done',Tickets:'Customer,Problem,Due@,Status:Open|Waiting|Solved'},
+Money:{Transactions:'Description,Category,Amount#,Date@,Status:Income|Expense',Invoices:'Customer,Amount#,Due@,Status:Unpaid|Paid',Bills:'Supplier,Amount#,Due@,Status:Unpaid|Paid',Subscriptions:'Service,Monthly cost#,Renews@,Status:Keep|Review|Cancelled',Budgets:'Category,Limit#,Spent#,Status:On track|Over',Loans:'Lender,Balance#,Monthly payment#,Next payment@,Status:Active|Closed'},
+Work:{Projects:'Name,Customer,Value#,Deadline@,Status:Planned|Active|On hold|Done',Tasks:'Task,Owner,Due@,Priority:High|Normal|Low,Status:To do|Doing|Done',Appointments:'Title,With,Date@,Place,Status:Booked|Done|Cancelled',Goals:'Goal,Target~,Progress~,By@,Status:Active|Reached',Decisions:'Decision,Why,Date@,Status:Testing|Worked|Failed'},
+Team:{Employees:'Name,Role,Salary#,Phone,Status:Active|Left','Time off':'Name,From@,To@,Status:Requested|Approved|Refused','Time log':'Name,Project,Hours~,Date@,Status:Logged|Approved'},
+Operations:{Products:'Item,Price#,Cost#,In stock~,Minimum~,Status:Selling|Stopped',Suppliers:'Name,Contact,Phone,Status:Active|Backup','Purchase orders':'Supplier,Items,Total#,Arrives@,Status:Ordered|Received',Assets:'Item,Holder,Value#,Service due@,Status:OK|Repair',Documents:'Name,Type,Link,Expires@,Status:Valid|Renew',Websites:'Domain,Plan,Fee#,Renews@,Status:Online|Needs work'}};
+const M=Object.assign({},...Object.values(G)),F=k=>M[k].split(',').map(x=>{const[n,o]=x.split(':');return{n:n.replace(/[#~@]$/,''),t:o?'s':x.slice(-1),o:o&&o.split('|')}});
+const demo=()=>({open:48500,auto:1,Leads:[['Maya Cohen','Yearly service plan',18000,day(0),'New'],['Levi Café','Online ordering',42000,day(-2),'Quoted'],['Noa Mizrahi','Consulting',9500,day(2),'Meeting']],Transactions:[['Client payment','Sales',22000,day(-2),'Income'],['Office rent','Rent',6400,day(-3),'Expense']],Invoices:[['Azulay Ltd',14500,day(-12),'Unpaid']],Bills:[['Electricity',890,day(4),'Unpaid']],Tasks:[['Send monthly report','Me',day(1),'High','To do']],Employees:[['Dana','Manager',14000,'','Active']],Products:[['Starter package',1200,400,2,5,'Selling']]});
+const K='bhq-v2';let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}S=S||demo();
+let v='Home',q='',sort=null,edit=null,hide=0,undo=null,w={rev:0,cost:0,hire:0},msg='';
+const R=k=>S[k]=S[k]||[],save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){};window.cloudSave&&cloudSave()},sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const m=n=>`<span class="money">₪${Math.round(n).toLocaleString('en')}</span>`;
+const cash=()=>S.open+sum(R('Transactions').map(r=>r[4]=='Income'?r[2]:-r[2]));
+const month=(i,t)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const p=d.toLocaleDateString('en-CA').slice(0,7);return sum(R('Transactions').filter(r=>r[3].startsWith(p)&&r[4]==t).map(r=>r[2]))};
+const table=(h,r)=>`<div class="box"><table><tr>${h}</tr>${r||'<tr><td>Nothing yet. Add your first entry.</td></tr>'}</table></div>`;
+const link=(k,t)=>`<button class="b s" data-go="${k}">${t||'Open'}</button>`;
+const DONE=/^(Won|Lost|Paid|Done|Solved|Cancelled|Declined|Accepted|Closed|Received|Refused|Reached|Left)$/;
+function dated(){const out=[];for(const k in M){const f=F(k),d=f.findIndex(x=>x.t=='@'&&!['Date','From'].includes(x.n));if(d<0)continue;R(k).forEach(r=>{if(r[d]&&!DONE.test(r[f.length-1])&&r[d]<=day(14))out.push([r[d],k,r[0]])})}return out.sort()}
+function home(){const due=dated(),late=due.filter(x=>x[0]<day(0)),low=R('Products').filter(r=>+r[3]<+r[4]),burn=sum(R('Employees').filter(r=>r[4]=='Active').map(r=>r[2]))+sum(R('Subscriptions').filter(r=>r[3]!='Cancelled').map(r=>r[1]))+sum(R('Loans').filter(r=>r[4]=='Active').map(r=>r[2]))+month(0,'Expense'),score=Math.max(0,100-late.length*10-low.length*5-(cash()<burn?30:0));
+return `<h1>Your business today</h1><div class="row"><div><div class="mute">Cash balance</div><div class="cash">${m(cash())}</div></div><div>In this month<br><b class="good">${m(month(0,'Income'))}</b></div><div>Out this month<br><b class="bad">${m(month(0,'Expense'))}</b></div><div>Health score<br><b>${score}/100</b></div><div>Months covered without sales<br><b>${burn?Math.max(0,cash()/burn).toFixed(1):'–'}</b></div></div><p class="mute">Score drops for late items, low stock and thin cash.</p>
+<h2>From lead to paid</h2>${table('<th>Step</th><th>Waiting</th><th>Value</th><th></th>',[['Leads to quote','Leads',4,/New|Contacted|Meeting/,2],['Quotes awaiting yes','Quotes',4,/Draft|Sent/,2],['Invoices to collect','Invoices',3,/Unpaid/,1]].map(([n,k,c,re,a])=>{const x=R(k).filter(r=>re.test(r[c]));return `<tr><td>${n}</td><td>${x.length}</td><td>${m(sum(x.map(r=>r[a])))}</td><td>${link(k)}</td></tr>`}).join(''))}
+<h2>Late and coming up (14 days)</h2>${table('<th>Date</th><th>Item</th><th></th>',due.map(x=>`<tr><td class="${x[0]<day(0)?'bad':''}">${x[0]}</td><td>${esc(x[2])} (${x[1]})</td><td>${link(x[1])}</td></tr>`).join(''))}
+${low.length?`<h2>Low stock</h2><p>${low.map(r=>esc(r[0])).join(', ')} ${link('Products')}</p>`:''}`}
+function reports(){const max=Math.max(1,...[0,1,2,3,4,5].flatMap(i=>[month(i,'Income'),month(i,'Expense')])),L=R('Leads'),p={New:.1,Contacted:.2,Meeting:.35,Quoted:.5,Negotiating:.7},won=L.filter(r=>r[4]=='Won').length,lost=L.filter(r=>r[4]=='Lost').length,pr=month(0,'Income')*(1+w.rev/100)-month(0,'Expense')*(1+w.cost/100)-w.hire;
+return `<h1>Reports</h1><h2>Income and expenses, last 6 months</h2><div class="bar">${[5,4,3,2,1,0].map(i=>`<div style="display:flex;align-items:flex-end;gap:2px;height:100%">${['Income','Expense'].map(t=>`<i title="${t} ${Math.round(month(i,t))}" style="height:${month(i,t)/max*100}%"></i>`).join('')}</div>`).join('')}</div><p class="mute">Green is income, red is expenses. Newest on the right.</p><p>Weighted sales forecast: <b>${m(sum(L.map(r=>r[2]*(p[r[4]]||0))))}</b><br>Win rate: <b>${won+lost?Math.round(won/(won+lost)*100)+'%':'no closed leads yet'}</b></p>
+<h2>What if?</h2><div class="row">${[['rev','Sales change %'],['cost','Cost change %'],['hire','New monthly salary ₪']].map(([k,l])=>`<label>${l}<br><input type="number" data-w="${k}" value="${w[k]}"></label>`).join('')}</div><p>Estimated result this month: <b class="${pr<0?'bad':'good'}">${m(pr)}</b></p>`}
+function settings(){return `<h1>Settings</h1><form data-f="open"><label>Cash balance now ₪<br><input name="b" type="number" step="any" value="${cash()}" required></label><button class="b">Save balance</button></form><p><label><input type="checkbox" id="auto" ${S.auto?'checked':''}> Automations: a won lead becomes a customer and project; a paid invoice or bill is logged in Transactions</label></p><h2>Backup</h2><textarea id="bk" rows="5" style="width:100%" aria-label="Backup text"></textarea><p><button class="b" data-a="backup">Show my backup</button> <button class="b s" data-a="restore">Restore from this text</button> <button class="b s" data-a="reset">${msg=='sure'?'Tap again to erase everything':'Erase all data'}</button></p><p class="mute">${msg&&msg!='sure'?msg+'. ':''}Data stays in this browser. Never enter bank passwords or card numbers.</p>`}
+function mod(k){const f=F(k),all=R(k);let rows=all.map((r,i)=>[r,i]).filter(([r])=>r.join(' ').toLowerCase().includes(q.toLowerCase()));if(sort!=null)rows.sort(([a],[b])=>String(a[sort]).localeCompare(String(b[sort]),undefined,{numeric:true}));const e=edit!=null?all[edit]:[];
+return `<h1>${k}</h1><form data-f="rec">${f.map((x,i)=>x.t=='s'?`<select name="${i}" aria-label="${x.n}">${x.o.map(o=>`<option ${o==e[i]?'selected':''}>${o}</option>`).join('')}</select>`:`<label class="mute">${x.n}<br><input name="${i}" type="${x.t=='@'?'date':x.t=='#'||x.t=='~'?'number':'text'}" step="any" value="${esc(e[i])}" ${i?'':'required'}></label>`).join('')}<button class="b">${edit!=null?'Save changes':'Add'}</button></form>
+<p><input id="q" placeholder="Search ${k.toLowerCase()}" value="${esc(q)}"> ${undo&&undo[0]==k?'<button class="b s" data-a="undo">Undo delete</button>':''}</p><p>${rows.length} shown${f.map((x,i)=>x.t=='#'?`, ${x.n.toLowerCase()} total ${m(sum(rows.map(r=>r[0][i])))}`:'').join('')}</p>
+${table(f.map((x,i)=>`<th data-sort="${i}">${x.n}</th>`).join('')+'<th></th>',rows.map(([r,i])=>`<tr>${f.map((x,j)=>`<td>${x.t=='#'?m(r[j]):x.t=='s'?`<select data-st="${i}" data-c="${j}" aria-label="${x.n}">${x.o.map(o=>`<option ${o==r[j]?'selected':''}>${o}</option>`).join('')}</select>`:esc(r[j])}</td>`).join('')}<td>${k=='Leads'?`<button class="b" data-mq="${i}">Make quote</button> `:''}<button class="b s" data-edit="${i}">Edit</button> <button class="b s" data-dup="${i}">Copy</button> <button class="b s" data-del="${i}">Delete</button></td></tr>`).join(''))}`}
+function draw(){const b=k=>`<button data-go="${k}" ${k==v?'aria-current="page"':''}>${k}</button>`;const y=nav.scrollTop,x=nav.scrollLeft;
+nav.innerHTML='<div class="logo">Business<b>HQ</b></div>'+b('Home')+b('Reports')+['Leads','Quotes','Invoices','Customers','Projects','Transactions'].map(b).join('')+`<button data-more="1">${S.more?'Fewer':'More'} tools</button>`+(S.more?Object.entries(G).map(([g,o])=>`<small>${g}</small>`+Object.keys(o).filter(k=>!['Leads','Quotes','Invoices','Customers','Projects','Transactions'].includes(k)).map(b).join('')).join(''):'')+b('Settings');nav.scrollTop=y;nav.scrollLeft=x;
+main.className=hide?'blur':'';main.innerHTML=`<p><button class="b s" data-a="hide">${hide?'Show':'Hide'} amounts</button> <button class="b s" data-a="theme">Light or dark</button></p>`+(v=='Home'?home():v=='Reports'?reports():v=='Settings'?settings():mod(v))}
+function auto(k,r){if(!S.auto)return;const st=r[F(k).length-1];if(k=='Leads'&&st=='Won'&&!r[5]){r[5]=1;if(!R('Projects').some(p=>p[1]==r[0]&&p[0]==r[1])){R('Projects').push([r[1],r[0],r[2],'','Planned']);if(!R('Customers').some(c=>c[0]==r[0]))R('Customers').push([r[0],'','',0,'Active'])}}
+if(k=='Quotes'&&st=='Accepted'&&!r[5]){r[5]=1;const l=R('Leads').find(x=>x[0]==r[0]&&x[1]==r[1])||[r[0],r[1],r[2],'','Won'];l[4]='Won';auto('Leads',l);R('Invoices').push([r[0],r[2],day(14),'Unpaid'])}
+if(k=='Invoices'&&st=='Paid'&&!r[4]){const c=R('Customers').find(x=>x[0]==r[0]);if(c)c[3]=(+c[3]||0)+(+r[1])}
+if((k=='Invoices'||k=='Bills')&&st=='Paid'&&!r[4]){r[4]=1;R('Transactions').push([r[0],k,r[1],day(0),k=='Bills'?'Expense':'Income'])}}
+document.addEventListener('click',e=>{const t=e.target.closest('button,th');if(!t)return;const d=t.dataset;
+if(d.go){v=d.go;q='';sort=edit=null;msg=''}else if(d.sort)sort=+d.sort;else if(d.edit)edit=+d.edit;else if(d.mq){const l=R('Leads')[d.mq];if(!R('Quotes').some(x=>x[0]==l[0]&&x[1]==l[1]&&x[4]!='Declined'))R('Quotes').push([l[0],l[1],l[2],day(14),'Draft']);l[4]='Quoted';v='Quotes';q='';sort=edit=null}else if(d.more)S.more=!S.more;else if(d.dup)R(v).push(R(v)[d.dup].slice(0,F(v).length));else if(d.del){undo=[v,R(v).splice(d.del,1)[0]];edit=null}else if(d.a=='undo'){R(v).push(undo[1]);undo=null}else if(d.a=='hide')hide^=1;else if(d.a=='theme'){const h=document.documentElement,dark=h.dataset.theme?h.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;h.dataset.theme=dark?'light':'dark'}else if(d.a=='backup'){bk.value=JSON.stringify(S);bk.select();return}
+else if(d.a=='restore'){try{const n=JSON.parse(bk.value);if(typeof n.open!='number')throw 0;S=n;msg='Backup restored'}catch(x){msg='That text is not a valid backup'}}else if(d.a=='reset'){if(msg=='sure'){S={open:0,auto:1};msg='All data erased'}else msg='sure'}else return;save();draw()});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.st){const r=R(v)[d.st];r[d.c]=t.value;auto(v,r)}else if(d.w)w[d.w]=+t.value||0;else if(t.id=='auto')S.auto=t.checked?1:0;else return;save();draw()});
+document.addEventListener('input',e=>{if(e.target.id=='q'){q=e.target.value;draw();const i=document.getElementById('q');i.focus();i.setSelectionRange(q.length,q.length)}});
+document.addEventListener('submit',e=>{e.preventDefault();const o=new FormData(e.target);if(e.target.dataset.f=='open')S.open+=+o.get('b')-cash();else{const n=F(v).map((x,i)=>x.t=='#'||x.t=='~'?+o.get(''+i):x.t=='@'&&!o.get(''+i)&&v=='Transactions'?day(0):o.get(''+i));const r=edit!=null?Object.assign(R(v)[edit],n):n;if(edit==null)R(v).push(r);edit=null;auto(v,r)}save();draw()});
+draw();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="cloud.js"></script>
+<script>'serviceWorker' in navigator&&navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>
